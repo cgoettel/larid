@@ -14,10 +14,19 @@ cache:
     - .dart_tool/
     - .packages
 
+# The gmeligio image runs as a rootless `flutter` user, but the runner's
+# checkout owns the files. When git writes pubspec.lock with an older mtime
+# than pubspec.yaml, `flutter pub get` tries to bump the lock's mtime, which
+# only the owner may do, and fails intermittently with "Failed to set file
+# modification time". Re-copying the lock makes the job user its owner.
+.own_pub_lock: &own_pub_lock
+  - cp pubspec.lock pubspec.lock.ci && mv -f pubspec.lock.ci pubspec.lock
+
 # Run tests on MR and feature branches — not on main (already passed before merge)
 run_tests:
   stage: test
   script:
+    - *own_pub_lock
     - flutter pub get
     - flutter analyze
     - flutter test
@@ -29,6 +38,7 @@ run_tests:
 build:android:
   stage: build
   script:
+    - *own_pub_lock
     - flutter pub get
     - flutter build apk --release
   artifacts:
@@ -64,6 +74,7 @@ build:web:
   # The Android image ships with web disabled; gmeligio publishes web separately.
   image: ghcr.io/gmeligio/flutter-web:3.50.2
   script:
+    - *own_pub_lock
     - flutter pub get
     - flutter build web --release --base-href "/$CI_PROJECT_NAME/"
   artifacts:

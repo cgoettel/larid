@@ -30,7 +30,7 @@
     },
     {
       "description": "Flutter's settings plugin loader ships inside the Flutter SDK and is never published to Maven, so every lookup fails with a dashboard warning",
-      "matchPackageNames": ["dev.flutter.flutter-plugin-loader"],
+      "matchDepNames": ["dev.flutter.flutter-plugin-loader"],
       "enabled": false
     },
     {
